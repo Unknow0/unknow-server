@@ -17,9 +17,11 @@ import java.util.Map;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ParamConverter;
 import unknow.server.http.jaxrs.header.MediaTypeDelegate;
 
@@ -209,13 +211,19 @@ public class JaxrsReq {
 		}
 	}
 
+	@SuppressWarnings("resource")
 	private void initQueries() {
 		if (queries != null)
 			return;
 		queries = new MultivaluedHashMap<>();
-		parseQueryString(r.getQueryString(), queries);
+		try {
+			parseQueryString(r.getQueryString(), queries);
+		} catch (IllegalArgumentException e) {
+			throw new WebApplicationException(e, Response.status(400).entity(e.getMessage()).build());
+		}
 	}
 
+	@SuppressWarnings("resource")
 	private void initForms() throws IOException {
 		if (forms != null)
 			return;
@@ -228,7 +236,11 @@ public class JaxrsReq {
 				sb.append(cbuf, 0, l);
 		}
 		forms = new MultivaluedHashMap<>();
-		parseQueryString(sb.toString(), forms);
+		try {
+			parseQueryString(sb.toString(), forms);
+		} catch (IllegalArgumentException e) {
+			throw new WebApplicationException(e, Response.status(400).entity(e.getMessage()).build());
+		}
 	}
 
 	private void initCookies() {
