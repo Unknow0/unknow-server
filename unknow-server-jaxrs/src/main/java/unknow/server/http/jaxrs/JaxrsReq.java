@@ -15,14 +15,13 @@ import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.WebApplicationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.MultivaluedHashMap;
 import jakarta.ws.rs.core.MultivaluedMap;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ParamConverter;
 import unknow.server.http.jaxrs.header.MediaTypeDelegate;
 
@@ -30,8 +29,6 @@ import unknow.server.http.jaxrs.header.MediaTypeDelegate;
  * @author unknow
  */
 public class JaxrsReq {
-	private static final Logger logger = LoggerFactory.getLogger(JaxrsReq.class);
-
 	private final HttpServletRequest r;
 	private final List<String> pathValue;
 
@@ -214,13 +211,19 @@ public class JaxrsReq {
 		}
 	}
 
+	@SuppressWarnings("resource")
 	private void initQueries() {
 		if (queries != null)
 			return;
 		queries = new MultivaluedHashMap<>();
-		parseQueryString(r.getQueryString(), queries);
+		try {
+			parseQueryString(r.getQueryString(), queries);
+		} catch (IllegalArgumentException e) {
+			throw new WebApplicationException(e, Response.status(400).entity(e.getMessage()).build());
+		}
 	}
 
+	@SuppressWarnings("resource")
 	private void initForms() throws IOException {
 		if (forms != null)
 			return;
@@ -235,8 +238,8 @@ public class JaxrsReq {
 		forms = new MultivaluedHashMap<>();
 		try {
 			parseQueryString(sb.toString(), forms);
-		} catch (Exception e) {
-			logger.error("Failed to parse form '{}'", sb, e);
+		} catch (IllegalArgumentException e) {
+			throw new WebApplicationException(e, Response.status(400).entity(e.getMessage()).build());
 		}
 	}
 
