@@ -125,17 +125,17 @@ public class JaxrsReq {
 
 	public <T> T getHeader(String name, String def, ParamConverter<T> c) {
 		initHeaders();
-		return toValue(headers.getFirst(name), def, c);
+		return toValue(headers.getFirst(name.toLowerCase()), def, c);
 	}
 
 	public <T> T[] getHeaderArray(String name, String def, Class<T> cl, ParamConverter<T> c) {
 		initHeaders();
-		return toArray(headers.get(name), def, cl, c);
+		return toArray(headers.get(name.toLowerCase()), def, cl, c);
 	}
 
 	public <T> List<T> getHeaderList(String name, String def, ParamConverter<T> c) {
 		initHeaders();
-		return toList(headers.get(name), def, c);
+		return toList(headers.get(name.toLowerCase()), def, c);
 	}
 
 	public <T> T getQuery(String name, String def, ParamConverter<T> c) {
